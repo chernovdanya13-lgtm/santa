@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎄 Тайный Николай Чудотворец в Ховрино</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: -apple-system, 'Segoe UI', Roboto, sans-serif;
+    background: #0a0e1a;
+    color: #fff;
+    min-height: 100vh;
+    padding: 20px 16px 60px;
+    position: relative;
+    overflow-x: hidden;
+  }
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background:
+      radial-gradient(ellipse at 15% 20%, rgba(0,229,255,0.09), transparent 55%),
+      radial-gradient(ellipse at 85% 75%, rgba(255,46,204,0.07), transparent 55%),
+      radial-gradient(ellipse at 50% 110%, rgba(255,204,0,0.06), transparent 60%);
+    pointer-events: none; z-index: 0;
+  }
+  body::after {
+    content: '';
+    position: fixed; inset: 0;
+    background-image:
+      linear-gradient(rgba(0,229,255,0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,229,255,0.025) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none; z-index: 0;
+  }
+  .lights {
+    position: fixed; top: 0; left: 0; right: 0; height: 4px; z-index: 5;
+    background: linear-gradient(90deg,
+      #ff4466 0%, #ff4466 10%, #ffcc00 10%, #ffcc00 20%,
+      #00ff88 20%, #00ff88 30%, #00e5ff 30%, #00e5ff 40%,
+      #ff2ecc 40%, #ff2ecc 50%, #ff4466 50%, #ff4466 60%,
+      #ffcc00 60%, #ffcc00 70%, #00ff88 70%, #00ff88 80%,
+      #00e5ff 80%, #00e5ff 90%, #ff2ecc 90%, #ff2ecc 100%);
+    background-size: 200% 100%;
+    animation: lights 3s linear infinite;
+    opacity: 0.8;
+  }
+  @keyframes lights {
+    0% { background-position: 0% 0; }
+    100% { background-position: 200% 0; }
+  }
+  #app { position: relative; z-index: 1; max-width: 720px; margin: 0 auto; }
+  .loading { text-align: center; padding: 60px 20px; color: #8899aa; font-size: 15px; line-height: 1.8; }
+
+  .header { text-align: center; margin-bottom: 24px; padding-top: 10px; }
+  .brand { font-size: 11px; letter-spacing: 3px; color: #00e5ff; margin-bottom: 8px; font-weight: 700; }
+  .title {
+    font-size: 34px; font-weight: 900; letter-spacing: -0.5px; margin-bottom: 10px; line-height: 1.1;
+    background: linear-gradient(135deg, #fff 0%, #00e5ff 50%, #ff2ecc 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  }
+  .location { font-size: 13px; color: #8899aa; font-weight: 600; letter-spacing: 0.5px; }
+  .location b { color: #ffcc00; }
+
+  .card {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 20px;
+    padding: 22px 20px;
+    margin-bottom: 14px;
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    position: relative;
+    overflow: hidden;
+  }
+  .card::before {
+    content: '';
+    position: absolute; top: 0; left: 10%; right: 10%; height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(0,229,255,0.5), transparent);
+  }
+
+  h2 { font-size: 17px; margin-bottom: 14px; font-weight: 800; color: #fff; }
+  h2 .sub { font-size: 12px; color: #8899aa; font-weight: 500; display: block; margin-top: 4px; line-height: 1.4; }
+
+  .names { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .name-btn {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 14px;
+    padding: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex; align-items: center; gap: 10px;
+    text-align: left; color: #fff; font-size: 14px; font-weight: 700;
+    font-family: inherit;
+  }
+  .name-btn:hover {
+    background: rgba(0,229,255,0.08);
+    border-color: rgba(0,229,255,0.4);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(0,229,255,0.15);
+  }
+  .name-btn:active { transform: translateY(0); }
+  .name-btn.taken { background: rgba(0,255,136,0.06); border-color: rgba(0,255,136,0.25); }
+  .name-btn.taken .t { color: #00ff88; }
+  .name-btn .emoji { font-size: 24px; flex-shrink: 0; line-height: 1; }
+  .name-btn .info { flex: 1; min-width: 0; }
+  .name-btn .n { display: block; font-size: 14px; }
+  .name-btn .t {
+    display: block; font-size: 11px; color: #8899aa; font-weight: 500;
+    margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+
+  .char { display: flex; align-items: center; gap: 16px; }
+  .char .big-emoji {
+    font-size: 54px; line-height: 1; flex-shrink: 0;
+    filter: drop-shadow(0 0 20px currentColor);
+  }
+  .char .details h3 { font-size: 20px; font-weight: 900; margin-bottom: 4px; }
+  .char .details .role { font-size: 13px; font-weight: 700; margin-bottom: 6px; }
+  .char .details .desc { font-size: 12px; color: #8899aa; line-height: 1.5; }
+
+  textarea {
+    width: 100%;
+    background: rgba(0,0,0,0.35);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 12px;
+    padding: 14px;
+    color: #fff;
+    font-family: inherit;
+    font-size: 14px;
+    resize: vertical;
+    min-height: 90px;
+    line-height: 1.5;
+    transition: all 0.2s;
+  }
+  textarea:focus {
+    outline: none;
+    border-color: #00e5ff;
+    box-shadow: 0 0 0 3px rgba(0,229,255,0.15);
+    background: rgba(0,0,0,0.5);
+  }
+  textarea::placeholder { color: #556677; }
+
+  .btn {
+    width: 100%;
+    padding: 14px;
+    border-radius: 12px;
+    border: none;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-top: 10px;
+    letter-spacing: 0.5px;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, #00e5ff, #ff2ecc);
+    color: #0a0e1a;
+    box-shadow: 0 4px 20px rgba(0,229,255,0.35);
+    font-size: 15px;
+    padding: 16px;
+  }
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(0,229,255,0.55);
+  }
+  .btn-primary:active { transform: translateY(0); }
+  .btn-ghost {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.15);
+    color: #fff;
+    font-weight: 600;
+  }
+  .btn-ghost:hover { background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.25); }
+
+  .status-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+  .status-item {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 12px; padding: 8px 10px; border-radius: 10px;
+    background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.05);
+  }
+  .status-item.done { background: rgba(0,255,136,0.08); border-color: rgba(0,255,136,0.25); color: #00ff88; }
+  .status-item .e { font-size: 16px; }
+  .status-item .n { flex: 1; font-weight: 700; }
+
+  .reveal { text-align: center; padding: 10px 0; }
+  .reveal .label { font-size: 11px; color: #00e5ff; letter-spacing: 2px; font-weight: 800; margin-bottom: 14px; }
+  .reveal .santa-for {
+    font-size: 30px; font-weight: 900; margin-bottom: 6px;
+    background: linear-gradient(135deg, #ffcc00, #ff2ecc);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  }
+  .reveal .santa-for-emoji {
+    font-size: 68px; margin: 10px 0;
+    filter: drop-shadow(0 0 30px rgba(255,204,0,0.6));
+    animation: float 3s ease-in-out infinite;
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-12px); }
+  }
+  .reveal .for-role { font-size: 13px; color: #8899aa; margin-bottom: 18px; line-height: 1.5; }
+
+  .wish-box {
+    background: rgba(0,229,255,0.08);
+    border: 1px solid rgba(0,229,255,0.3);
+    border-radius: 14px;
+    padding: 16px;
+    text-align: left;
+    margin-top: 16px;
+    position: relative;
+  }
+  .wish-box .lbl {
+    font-size: 11px; color: #00e5ff; font-weight: 800;
+    letter-spacing: 1px; margin-bottom: 10px;
+  }
+  .wish-box .txt { font-size: 14px; line-height: 1.6; color: #fff; white-space: pre-wrap; word-break: break-word; }
+  .wish-box .empty { font-size: 13px; color: #8899aa; font-style: italic; }
+
+  .share {
+    background: rgba(255,204,0,0.08);
+    border: 1px solid rgba(255,204,0,0.25);
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin: 8px 0 4px;
+    font-size: 11px;
+    color: #ffcc00;
+    word-break: break-all;
+    font-family: 'Courier New', monospace;
+    line-height: 1.5;
+  }
+
+  .steps { font-size: 13px; line-height: 1.8; color: #8899aa; }
+  .steps b { color: #fff; }
+  .hint { font-size: 12px; color: #8899aa; text-align: center; margin-top: 10px; }
+
+  @media (max-width: 480px) {
+    .title { font-size: 26px; }
+    .names { grid-template-columns: 1fr; }
+    .reveal .santa-for { font-size: 24px; }
+    .reveal .santa-for-emoji { font-size: 56px; }
+    .char .big-emoji { font-size: 44px; }
+    body { padding: 12px 10px 50px; }
+    .card { padding: 18px 16px; }
+  }
+</style>
+</head>
+<body>
+<div class="lights"></div>
+<div id="app"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyAlpuDU03LXupYsFrb9qK41sdc4DgNuC5c",
+  authDomain: "taiiniisanta.firebaseapp.com",
+  databaseURL: "https://taiiniisanta-default-rtdb.firebaseio.com",
+  projectId: "taiiniisanta",
+  storageBucket: "taiiniisanta.firebasestorage.app",
+  messagingSenderId: "14371619814",
+  appId: "1:14371619814:web:4bdcce678416d717734c27",
+  measurementId: "G-8X23DV0V6E"
+};
+
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+
+const NAMES = ["Даня", "Олег", "Катя", "Вова", "Аня Грид", "Аня Бук", "Ваня Грант", "Соня", "Вадим", "Алиса"];
+
+const CHARS = {
+  "Даня":      { emoji: "🍸", title: "Водочный эксперт",       desc: "Знает всё про градусы, настойки и правильные тосты. Дегустирует даже то, что не просили.", color: "#7dd3fc" },
+  "Олег":      { emoji: "⚽", title: "Лионель Месси",          desc: "В футболке «Барсы». Дриблингует к мангалу с шашлыком.",                                    color: "#e63946" },
+  "Катя":      { emoji: "🎧", title: "На рейве",               desc: "В очках и блёстках. Ушла в астрал на рейв ещё в 22:00.",                                   color: "#ff2ecc" },
+  "Вова":      { emoji: "🧢", title: "BetBoom",                desc: "В кепке букмекера. Ставит на всё, что движется, включая кота.",                            color: "#00aaff" },
+  "Аня Грид":  { emoji: "🎙️", title: "Любитель подросткового рэпа", desc: "Слушает только подростковый рэп и знает все тексты наизусть. Плейлист — отдельный вид искусства.", color: "#ff9500" },
+  "Аня Бук":   { emoji: "🎤", title: "Егор Крид",              desc: "В кожаной куртке. Читает рэп на балконе, соседи в восторге.",                              color: "#dc143c" },
+  "Ваня Грант":{ emoji: "🎛️", title: "DJ Грант",              desc: "Хозяин квартиры и пульта. Крутит биты громче соседей сверху.",                             color: "#00ff88" },
+  "Соня":      { emoji: "💻", title: "IT-girl",                desc: "С ноутбуком на коленях. Деплоит в прод в 3 часа ночи.",                                    color: "#00e5ff" },
+  "Вадим":     { emoji: "🍺", title: "Пивной эксперт",         desc: "Знает все пивные лавки в радиусе 2 км. Включая соседний дом.",                             color: "#ffcc00" },
+  "Алиса":     { emoji: "✨", title: "Звёздочка",              desc: "Просто звезда. Светится ярче гирлянды и притягивает внимание всей квартиры.",              color: "#ff69b4" }
+};
+
+let state = null;
+let roomId = null;
+let myName = localStorage.getItem('santa_name') || null;
+let roomListener = null;
+let wishlistSaveTimer = null;
+
+function roomRef() {
+  return db.ref('rooms/' + roomId);
+}
+
+async function createRoom() {
+  const newRef = db.ref('rooms').push();
+  roomId = newRef.key;
+  const initialState = { createdAt: Date.now(), participants: {}, assignment: null };
+  await newRef.set(initialState);
+  localStorage.setItem('santa_room', roomId);
+  window.location.hash = roomId;
+  state = initialState;
+  render();
+  attachListener();
+}
+
+async function loadRoom(id) {
+  const snap = await db.ref('rooms/' + id).once('value');
+  if (!snap.exists()) throw new Error('Room not found');
+  roomId = id;
+  state = snap.val();
+  localStorage.setItem('santa_room', roomId);
+  if (window.location.hash.slice(1) !== roomId) window.location.hash = roomId;
+  if (myName && (!state.participants || !state.participants[myName])) {
+    myName = null;
+    localStorage.removeItem('santa_name');
+  }
+  render();
+  attachListener();
+}
+
+function attachListener() {
+  if (roomListener) roomRef().off('value', roomListener);
+  roomListener = roomRef().on('value', (snap) => {
+    if (!snap.exists()) return;
+    const fresh = snap.val();
+    if (JSON.stringify(fresh) !== JSON.stringify(state)) {
+      const ta = document.getElementById('wishlist');
+      const taVal = ta ? ta.value : null;
+      const taFocused = ta && document.activeElement === ta;
+      const taSelStart = ta ? ta.selectionStart : 0;
+      const taSelEnd = ta ? ta.selectionEnd : 0;
+
+      state = fresh;
+      render();
+
+      if (taFocused) {
+        const newTa = document.getElementById('wishlist');
+        if (newTa) {
+          newTa.focus();
+          if (taVal !== null) newTa.value = taVal;
+          try { newTa.setSelectionRange(taSelStart, taSelEnd); } catch(e) {}
+        }
+      }
+    }
+  }, (err) => {
+    console.error('Firebase listener error:', err);
+    document.getElementById('app').innerHTML =
+      '<div class="loading" style="color:#ff4466">Ошибка доступа к базе 😔<br>Проверь, что в Rules стоит ".read": true, ".write": true</div>';
+  });
+}
+
+async function register(name) {
+  try {
+    const snap = await roomRef().once('value');
+    const data = snap.val() || { participants: {} };
+    if (!data.participants) data.participants = {};
+    if (!data.participants[name]) {
+      await roomRef().child('participants/' + name).set({ wishlist: '', registeredAt: Date.now() });
+    }
+    myName = name;
+    localStorage.setItem('santa_name', name);
+    const fresh = await roomRef().once('value');
+    state = fresh.val();
+    render();
+  } catch (e) {
+    alert('Ошибка регистрации: ' + e.message);
+  }
+}
+
+function loginAs(name) {
+  myName = name;
+  localStorage.setItem('santa_name', name);
+  render();
+}
+
+function logout() {
+  myName = null;
+  localStorage.removeItem('santa_name');
+  render();
+}
+
+async function saveWishlist(val) {
+  if (!myName) return;
+  try {
+    await roomRef().child('participants/' + myName + '/wishlist').set(val);
+  } catch (e) { console.warn('Save failed:', e); }
+}
+
+async function startDraw() {
+  try {
+    const snap = await roomRef().once('value');
+    const data = snap.val();
+    if (data.assignment) { state = data; render(); return; }
+    const names = Object.keys(data.participants || {});
+    if (names.length < NAMES.length) { alert('Не все ещё зарегистрировались!'); return; }
+    let shuffled, attempts = 0;
+    do {
+      shuffled = [...names].sort(() => Math.random() - 0.5);
+      attempts++;
+    } while (shuffled.some((n, i) => n === names[i]) && attempts < 1000);
+    const assignment = {};
+    for (let i = 0; i < names.length; i++) assignment[names[i]] = shuffled[i];
+    await roomRef().update({ assignment, assignmentAt: Date.now() });
+  } catch (e) {
+    alert('Ошибка жеребьёвки: ' + e.message);
+  }
+}
+
+function copyLink() {
+  const url = window.location.origin + window.location.pathname + '#' + roomId;
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(url).then(() => {
+      alert('Ссылка скопирована! Отправь её всем в чат.');
+    }).catch(() => prompt('Скопируй ссылку:', url));
+  } else {
+    prompt('Скопируй ссылку:', url);
+  }
+}
+
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+
+async function init() {
+  document.getElementById('app').innerHTML =
+    '<div class="loading">🏠 Загружаем квартиру Вани в Ховрино...<br><small>открываем дверь...</small></div>';
+
+  const hash = window.location.hash.slice(1);
+  const saved = localStorage.getItem('santa_room');
+
+  if (hash) {
+    try { await loadRoom(hash); return; } catch (e) { console.warn(e); }
+  }
+  if (saved) {
+    try { await loadRoom(saved); return; } catch (e) { console.warn(e); }
+  }
+  try {
+    await createRoom();
+  } catch (e) {
+    console.error(e);
+    document.getElementById('app').innerHTML =
+      '<div class="loading" style="color:#ff4466">Не удалось создать комнату 😔<br>Проверь Rules в Realtime Database и обнови страницу.</div>';
+  }
+}
+
+function render() {
+  const app = document.getElementById('app');
+  if (!state) { app.innerHTML = '<div class="loading">Загрузка...</div>'; return; }
+  if (!myName || !state.participants || !state.participants[myName]) app.innerHTML = renderRegistration();
+  else if (state.assignment) app.innerHTML = renderReveal();
+  else app.innerHTML = renderProfile();
+}
+
+function renderHeader() {
+  return `
+    <div class="header">
+      <div class="brand">🎄 ТАЙНЫЙ НИКОЛАЙ ЧУДОТВОРЕЦ 🎄</div>
+      <div class="title">Тайный Николай<br>Чудотворец в Ховрино</div>
+      <div class="location">📍 Квартира <b>Вани</b> · Ховрино</div>
+    </div>
+  `;
+}
+
+function renderRegistration() {
+  return renderHeader() + `
+    <div class="card">
+      <h2>Ты кто? <span class="sub">Выбери себя из списка — и заходи в хату</span></h2>
+      <div class="names">
+        ${NAMES.map(n => {
+          const t = state.participants && state.participants[n];
+          const c = CHARS[n];
+          return `
+            <button class="name-btn ${t ? 'taken' : ''}" data-name="${esc(n)}">
+              <span class="emoji">${c.emoji}</span>
+              <span class="info">
+                <span class="n">${esc(n)}</span>
+                <span class="t">${t ? '✓ уже в игре' : esc(c.title)}</span>
+              </span>
+            </button>`;
+        }).join('')}
+      </div>
+    </div>
+    <div class="card">
+      <h2>🎁 Как это работает</h2>
+      <div class="steps">
+        <b>1.</b> Все по очереди регистрируются под своими именами.<br>
+        <b>2.</b> В своём профиле каждый пишет пожелания к подарку — что хочет получить. Это увидит только тот, кому ты попадёшься.<br>
+        <b>3.</b> Когда все 10 зарегистрировались, жмём «Начать жеребьёвку».<br>
+        <b>4.</b> После жеребьёвки каждый видит, кому он дарит, и читает пожелания этого человека.<br>
+        <b>5.</b> Обмениваемся подарками в квартире Вани 🎁
+      </div>
+      <div class="share">🔗 Ссылка для друзей:<br>${esc(window.location.origin + window.location.pathname + '#' + roomId)}</div>
+      <button class="btn btn-ghost" id="copyLink">📋 Скопировать ссылку</button>
+    </div>
+  `;
+}
+
+function renderProfile() {
+  const c = CHARS[myName];
+  const registered = Object.keys(state.participants || {});
+  const allIn = registered.length === NAMES.length;
+  const myWishlist = (state.participants[myName] && state.participants[myName].wishlist) || '';
+  return renderHeader() + `
+    <div class="card">
+      <div class="char">
+        <div class="big-emoji" style="color: ${c.color}">${c.emoji}</div>
+        <div class="details">
+          <h3>${esc(myName)}</h3>
+          <div class="role" style="color: ${c.color}">${esc(c.title)}</div>
+          <div class="desc">${esc(c.desc)}</div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>🎁 Пожелания к подарку <span class="sub">Напиши, что хочешь получить. Это увидит твой Николай Чудотворец</span></h2>
+      <textarea id="wishlist" placeholder="Напиши, что хочешь получить в подарок...">${esc(myWishlist)}</textarea>
+    </div>
+    <div class="card">
+      <h2>👥 Кто уже в хате <span class="sub">${registered.length} из ${NAMES.length}</span></h2>
+      <div class="status-list">
+        ${NAMES.map(n => {
+          const inGame = !!(state.participants && state.participants[n]);
+          const cc = CHARS[n];
+          return `
+            <div class="status-item ${inGame ? 'done' : ''}">
+              <span class="e">${inGame ? cc.emoji : '⏳'}</span>
+              <span class="n">${esc(n)}</span>
+              <span>${inGame ? '✓' : '—'}</span>
+            </div>`;
+        }).join('')}
+      </div>
+      ${allIn
+        ? `<button class="btn btn-primary" id="startDraw">🎲 НАЧАТЬ ЖЕРЕБЬЁВКУ</button>`
+        : `<div class="hint">Ждём остальных... Осталось: ${NAMES.length - registered.length}</div>`}
+    </div>
+    <div class="card">
+      <div class="share">🔗 ${esc(window.location.origin + window.location.pathname + '#' + roomId)}</div>
+      <button class="btn btn-ghost" id="copyLink">📋 Скопировать ссылку</button>
+      <button class="btn btn-ghost" id="logout">🚪 Выйти (сменить пользователя)</button>
+    </div>
+  `;
+}
+
+function renderReveal() {
+  const c = CHARS[myName];
+  const santaFor = state.assignment[myName];
+  const recipient = CHARS[santaFor];
+  const recipientWishlist = (state.participants[santaFor] && state.participants[santaFor].wishlist) || '';
+  const myWishlist = (state.participants[myName] && state.participants[myName].wishlist) || '';
+  return renderHeader() + `
+    <div class="card">
+      <div class="reveal">
+        <div class="label">🎉 ЖЕРЕБЬЁВКА ПРОВЕДЕНА</div>
+        <div class="santa-for">Ты — Николай Чудотворец для</div>
+        <div class="santa-for-emoji">${recipient.emoji}</div>
+        <div class="santa-for" style="font-size:26px;">${esc(santaFor)}</div>
+        <div class="for-role">${esc(recipient.title)} · ${esc(recipient.desc)}</div>
+        <div class="wish-box">
+          <div class="lbl">💝 ЧТО ХОЧЕТ ${esc(santaFor.toUpperCase())}</div>
+          ${recipientWishlist
+            ? `<div class="txt">${esc(recipientWishlist)}</div>`
+            : `<div class="empty">Пока ничего не написал(а). Напомни в чате!</div>`}
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="char">
+        <div class="big-emoji" style="color: ${c.color}">${c.emoji}</div>
+        <div class="details">
+          <h3>${esc(myName)}</h3>
+          <div class="role" style="color: ${c.color}">${esc(c.title)}</div>
+          <div class="desc">${esc(c.desc)}</div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>🎁 Твои пожелания к подарку <span class="sub">Это увидит тот, кто тебе дарит</span></h2>
+      <textarea id="wishlist" placeholder="Напиши, что хочешь получить в подарок...">${esc(myWishlist)}</textarea>
+    </div>
+    <div class="card">
+      <button class="btn btn-ghost" id="copyLink">📋 Скопировать ссылку</button>
+      <button class="btn btn-ghost" id="logout">🚪 Выйти (сменить пользователя)</button>
+    </div>
+  `;
+}
+
+document.addEventListener('click', (e) => {
+  const nameBtn = e.target.closest('.name-btn');
+  if (nameBtn) {
+    const name = nameBtn.dataset.name;
+    const isTaken = !!(state.participants && state.participants[name]);
+    if (isTaken) {
+      if (confirm(name + ' уже зарегистрирован(а). Если это ты — нажми ОК, чтобы войти.')) loginAs(name);
+    } else register(name);
+    return;
+  }
+  if (e.target.id === 'copyLink') copyLink();
+  if (e.target.id === 'startDraw') startDraw();
+  if (e.target.id === 'logout') logout();
+});
+
+document.addEventListener('input', (e) => {
+  if (e.target.id === 'wishlist') {
+    clearTimeout(wishlistSaveTimer);
+    const val = e.target.value;
+    wishlistSaveTimer = setTimeout(() => saveWishlist(val), 700);
+  }
+});
+
+document.addEventListener('focusout', (e) => {
+  if (e.target.id === 'wishlist') {
+    clearTimeout(wishlistSaveTimer);
+    saveWishlist(e.target.value);
+  }
+});
+
+init();
+</script>
+</body>
+</html>
