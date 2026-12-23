@@ -394,13 +394,37 @@ async function startDraw() {
     const snap = await roomRef().once('value');
     const data = snap.val();
     if (data.assignment) { state = data; render(); return; }
+
     const names = Object.keys(data.participants || {});
     if (names.length < NAMES.length) { alert('Не все ещё зарегистрировались!'); return; }
+
+    // Запрещённые пары (в обе стороны)
+    const FORBIDDEN = [
+      ['Даня', 'Катя'],
+      ['Аня Бук', 'Олег'],
+      ['Аня Грид', 'Вова'],
+      ['Вадим', 'Алиса']
+    ];
+
+    const isForbidden = (a, b) => FORBIDDEN.some(pair =>
+      (pair[0] === a && pair[1] === b) || (pair[0] === b && pair[1] === a)
+    );
+
     let shuffled, attempts = 0;
     do {
       shuffled = [...names].sort(() => Math.random() - 0.5);
       attempts++;
-    } while (shuffled.some((n, i) => n === names[i]) && attempts < 1000);
+    } while (
+      (shuffled.some((n, i) => n === names[i] || isForbidden(n, shuffled[i])) ||
+       shuffled.some((n, i) => isForbidden(names[i], shuffled[i]))) &&
+      attempts < 5000
+    );
+
+    if (attempts >= 5000) {
+      alert('Не удалось сделать жеребьёвку с учётом запрещённых пар. Попробуй ещё раз.');
+      return;
+    }
+
     const assignment = {};
     for (let i = 0; i < names.length; i++) assignment[names[i]] = shuffled[i];
     await roomRef().update({ assignment, assignmentAt: Date.now() });
