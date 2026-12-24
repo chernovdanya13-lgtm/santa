@@ -269,19 +269,17 @@ const firebaseConfig = {
 firebase.initializeApp(firebaseConfig);
 const db = firebase.database();
 
-const NAMES = ["Даня", "Олег", "Катя", "Вова", "Аня Грид", "Аня Бук", "Ваня Грант", "Соня", "Вадим", "Алиса"];
+const NAMES = ["Даня", "Олег", "Катя", "Вова", "Аня Грид", "Аня Бук", "Ваня Грант", "Соня"];
 
 const CHARS = {
-  "Даня":      { emoji: "🍸", title: "Водочный эксперт",       desc: "Знает всё про градусы, настойки и правильные тосты. Дегустирует даже то, что не просили.", color: "#7dd3fc" },
-  "Олег":      { emoji: "⚽", title: "Лионель Месси",          desc: "В футболке «Барсы». Дриблингует к мангалу с шашлыком.",                                    color: "#e63946" },
-  "Катя":      { emoji: "🎧", title: "На рейве",               desc: "В очках и блёстках. Ушла в астрал на рейв ещё в 22:00.",                                   color: "#ff2ecc" },
-  "Вова":      { emoji: "🧢", title: "BetBoom",                desc: "В кепке букмекера. Ставит на всё, что движется, включая кота.",                            color: "#00aaff" },
+  "Даня":      { emoji: "🍸", title: "Водочный эксперт",            desc: "Знает всё про градусы, настойки и правильные тосты. Дегустирует даже то, что не просили.", color: "#7dd3fc" },
+  "Олег":      { emoji: "⚽", title: "Лионель Месси",               desc: "В футболке «Барсы». Дриблингует к мангалу с шашлыком.",                                    color: "#e63946" },
+  "Катя":      { emoji: "🎧", title: "На рейве",                    desc: "В очках и блёстках. Ушла в астрал на рейв ещё в 22:00.",                                   color: "#ff2ecc" },
+  "Вова":      { emoji: "🧢", title: "BetBoom",                     desc: "В кепке букмекера. Ставит на всё, что движется, включая кота.",                            color: "#00aaff" },
   "Аня Грид":  { emoji: "🎙️", title: "Любитель подросткового рэпа", desc: "Слушает только подростковый рэп и знает все тексты наизусть. Плейлист — отдельный вид искусства.", color: "#ff9500" },
-  "Аня Бук":   { emoji: "🎤", title: "Егор Крид",              desc: "В кожаной куртке. Читает рэп на балконе, соседи в восторге.",                              color: "#dc143c" },
-  "Ваня Грант":{ emoji: "🎛️", title: "DJ Грант",              desc: "Хозяин квартиры и пульта. Крутит биты громче соседей сверху.",                             color: "#00ff88" },
-  "Соня":      { emoji: "💻", title: "IT-girl",                desc: "С ноутбуком на коленях. Деплоит в прод в 3 часа ночи.",                                    color: "#00e5ff" },
-  "Вадим":     { emoji: "🍺", title: "Пивной эксперт",         desc: "Знает все пивные лавки в радиусе 2 км. Включая соседний дом.",                             color: "#ffcc00" },
-  "Алиса":     { emoji: "✨", title: "Звёздочка",              desc: "Просто звезда. Светится ярче гирлянды и притягивает внимание всей квартиры.",              color: "#ff69b4" }
+  "Аня Бук":   { emoji: "🎤", title: "Егор Крид",                   desc: "В кожаной куртке. Читает рэп на балконе, соседи в восторге.",                              color: "#dc143c" },
+  "Ваня Грант":{ emoji: "🎛️", title: "DJ Грант",                   desc: "Хозяин квартиры и пульта. Крутит биты громче соседей сверху.",                             color: "#00ff88" },
+  "Соня":      { emoji: "💻", title: "IT-girl",                     desc: "С ноутбуком на коленях. Деплоит в прод в 3 часа ночи.",                                    color: "#00e5ff" }
 };
 
 let state = null;
@@ -313,7 +311,7 @@ async function loadRoom(id) {
   state = snap.val();
   localStorage.setItem('santa_room', roomId);
   if (window.location.hash.slice(1) !== roomId) window.location.hash = roomId;
-  if (myName && (!state.participants || !state.participants[myName])) {
+  if (myName && (!state.participants || !state.participants[myName] || !NAMES.includes(myName))) {
     myName = null;
     localStorage.removeItem('santa_name');
   }
@@ -334,6 +332,10 @@ function attachListener() {
       const taSelEnd = ta ? ta.selectionEnd : 0;
 
       state = fresh;
+      if (myName && (!state.participants || !state.participants[myName] || !NAMES.includes(myName))) {
+        myName = null;
+        localStorage.removeItem('santa_name');
+      }
       render();
 
       if (taFocused) {
@@ -395,21 +397,24 @@ async function startDraw() {
     const data = snap.val();
     if (data.assignment) { state = data; render(); return; }
 
-    const names = Object.keys(data.participants || {});
-    if (names.length < NAMES.length) { alert('Не все ещё зарегистрировались!'); return; }
+    const participants = data.participants || {};
+    if (!NAMES.every(n => participants[n])) {
+      alert('Не все 8 участников ещё зарегистрировались!');
+      return;
+    }
 
     // Запрещённые пары (в обе стороны)
     const FORBIDDEN = [
       ['Даня', 'Катя'],
       ['Аня Бук', 'Олег'],
-      ['Аня Грид', 'Вова'],
-      ['Вадим', 'Алиса']
+      ['Аня Грид', 'Вова']
     ];
 
     const isForbidden = (a, b) => FORBIDDEN.some(pair =>
       (pair[0] === a && pair[1] === b) || (pair[0] === b && pair[1] === a)
     );
 
+    const names = [...NAMES];
     let shuffled, attempts = 0;
     do {
       shuffled = [...names].sort(() => Math.random() - 0.5);
@@ -427,7 +432,13 @@ async function startDraw() {
 
     const assignment = {};
     for (let i = 0; i < names.length; i++) assignment[names[i]] = shuffled[i];
-    await roomRef().update({ assignment, assignmentAt: Date.now() });
+
+    await roomRef().update({
+      assignment,
+      assignmentAt: Date.now(),
+      'participants/Вадим': null,
+      'participants/Алиса': null
+    });
   } catch (e) {
     alert('Ошибка жеребьёвки: ' + e.message);
   }
@@ -473,7 +484,7 @@ async function init() {
 function render() {
   const app = document.getElementById('app');
   if (!state) { app.innerHTML = '<div class="loading">Загрузка...</div>'; return; }
-  if (!myName || !state.participants || !state.participants[myName]) app.innerHTML = renderRegistration();
+  if (!myName || !state.participants || !state.participants[myName] || !NAMES.includes(myName)) app.innerHTML = renderRegistration();
   else if (state.assignment) app.innerHTML = renderReveal();
   else app.innerHTML = renderProfile();
 }
@@ -512,7 +523,7 @@ function renderRegistration() {
       <div class="steps">
         <b>1.</b> Все по очереди регистрируются под своими именами.<br>
         <b>2.</b> В своём профиле каждый пишет пожелания к подарку — что хочет получить. Это увидит только тот, кому ты попадёшься.<br>
-        <b>3.</b> Когда все 10 зарегистрировались, жмём «Начать жеребьёвку».<br>
+        <b>3.</b> Когда все 8 зарегистрировались, жмём «Начать жеребьёвку».<br>
         <b>4.</b> После жеребьёвки каждый видит, кому он дарит, и читает пожелания этого человека.<br>
         <b>5.</b> Обмениваемся подарками в квартире Вани 🎁
       </div>
@@ -524,7 +535,7 @@ function renderRegistration() {
 
 function renderProfile() {
   const c = CHARS[myName];
-  const registered = Object.keys(state.participants || {});
+  const registered = NAMES.filter(n => state.participants && state.participants[n]);
   const allIn = registered.length === NAMES.length;
   const myWishlist = (state.participants[myName] && state.participants[myName].wishlist) || '';
   return renderHeader() + `
@@ -571,7 +582,7 @@ function renderProfile() {
 function renderReveal() {
   const c = CHARS[myName];
   const santaFor = state.assignment[myName];
-  const recipient = CHARS[santaFor];
+  const recipient = CHARS[santaFor] || { emoji: "🎁", title: "", desc: "", color: "#fff" };
   const recipientWishlist = (state.participants[santaFor] && state.participants[santaFor].wishlist) || '';
   const myWishlist = (state.participants[myName] && state.participants[myName].wishlist) || '';
   return renderHeader() + `
